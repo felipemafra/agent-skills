@@ -48,7 +48,15 @@ python scripts/anonimizar.py doc.anon.txt --restaurar <mapa.json> -o original.tx
 
 # 7. Saída em JSON para automações
 python scripts/anonimizar.py doc.pdf --check --relatorio-json
+
+# 8. CPF com dígito verificador inválido (erro de digitação, digitalização ruim)
+python scripts/anonimizar.py doc.pdf --cpf-permissivo -o doc.anon.txt
 ```
+
+**CPF é validado por dígito verificador.** Por padrão, um número com DV inválido **não** é
+mascarado (evita falso positivo em data/valor). Isso é um vazamento quando o documento traz
+CPF digitado errado: nesse caso, `--cpf-permissivo` mascara todo padrão de CPF, válido ou
+não.
 
 *(Dica: não canalize o `--check` por `head`/`tail` quando precisar do código de saída, pois o pipe mascara o exit code `3`.)*
 

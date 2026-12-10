@@ -164,6 +164,7 @@ def carregar_nomes(extra: Path | None) -> list[str]:
 
 
 def anonimizar(texto: str, nomes: list[str], manter_processo: bool = False,
+               cpf_permissivo: bool = False,
                mascarar_nomes: bool = False) -> tuple[str, dict[str, str], dict[str, int]]:
     mapa: dict[str, str] = {}
     contagem: dict[str, int] = {}
@@ -183,6 +184,8 @@ def anonimizar(texto: str, nomes: list[str], manter_processo: bool = False,
     for tipo, rx, validador in REGRAS:
         if tipo == "PROC" and manter_processo:
             continue
+        if tipo == "CPF" and cpf_permissivo:
+            validador = None  # CPF digitado errado tambem identifica: mascara de todo jeito
 
         def _sub(m: re.Match, tipo=tipo, validador=validador) -> str:
             bruto = m.group(0)
@@ -256,6 +259,8 @@ def main() -> int:
     ap.add_argument("--restaurar", type=Path, metavar="MAPA", help="reverte usando um mapa salvo")
     ap.add_argument("--mascarar-nomes", action="store_true",
                     help="mascara nomes de pessoas (usar em saude/sigiloso; padrao: manter)")
+    ap.add_argument("--cpf-permissivo", action="store_true",
+                    help="mascara CPF mesmo com digito verificador invalido (documento digitalizado/erro de digitacao)")
     ap.add_argument("--manter-processo", action="store_true",
                     help="nao mascara o numero do processo SEI (nao e dado pessoal)")
     args = ap.parse_args()
@@ -283,7 +288,9 @@ def main() -> int:
         bruto = extract_text(origem)
 
     anon, mapa, contagem = anonimizar(bruto, carregar_nomes(args.nomes),
-                                      args.manter_processo, args.mascarar_nomes)
+                                      manter_processo=args.manter_processo,
+                                      mascarar_nomes=args.mascarar_nomes,
+                                      cpf_permissivo=args.cpf_permissivo)
     total = sum(contagem.values())
 
     if args.check:
