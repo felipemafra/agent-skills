@@ -11,6 +11,7 @@ Não autentica, não lê credencial, não imprime senha.
 import json
 import os
 import shutil
+import socket
 import sys
 import urllib.request
 
@@ -77,19 +78,33 @@ def checar_credencial():
             "suba `bw serve` em " + bw + " com o item do SEI, ou defina SEI_USUARIO/SEI_SENHA")
 
 
+def _classe_ip(ip):
+    if ip.startswith(("10.", "192.168.", "127.")) or ip.startswith("172.16.") or \
+       any(ip.startswith(f"172.{n}.") for n in range(17, 32)):
+        return "privado (split-DNS interno)"
+    return "público"
+
+
 def checar_rede(url):
     if not url:
         add("rede até o SEI", False, "SEI_URL vazio", "")
         return
+    host = url.split("//")[-1].split("/")[0].split(":")[0]
+    try:
+        ip = socket.gethostbyname(host)
+        alvo = f"{host} -> {ip} [{_classe_ip(ip)}]"
+    except Exception:
+        alvo = f"{host} -> DNS não resolveu"
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "verificar/1.0"})
-        with urllib.request.urlopen(req, timeout=15) as r:
+        with urllib.request.urlopen(req, timeout=20) as r:
             corpo = r.read()
         add("rede até o SEI", r.status == 200,
-            f"HTTP {r.status}, {len(corpo)} bytes, {url}", "verifique VPN/rede interna")
+            f"HTTP {r.status}, {len(corpo)} bytes, {alvo}",
+            "se falhar: proxy/DNS do local bloqueando (o SEI é acessível pela internet)")
     except Exception as e:
-        add("rede até o SEI", False, f"{type(e).__name__}: {str(e)[:90]}",
-            "o SEI costuma exigir rede da instituição/VPN")
+        add("rede até o SEI", False, f"{type(e).__name__}: {str(e)[:90]} | {alvo}",
+            "verifique proxy/DNS do local; o SEI é acessível pela internet, sem VPN")
 
 
 def checar_opcionais():
