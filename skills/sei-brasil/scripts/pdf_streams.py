@@ -19,7 +19,7 @@ out = re.sub(r'\\([()\\])', r'\1', out)
 out = re.sub(r'\s+', ' ', out)
 print(len(out))
 open(p + '.txt', 'w', encoding='utf-8').write(out)
-for kw in ['Mafra', '384', 'novembro', 'Boletim']:
+for kw in ['Protocolo', 'Documento', 'Processo']:
     for m in re.finditer(kw, out):
         print('---', kw, ':', out[max(0, m.start()-200):m.start()+250])
         break
