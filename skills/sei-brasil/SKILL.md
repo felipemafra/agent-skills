@@ -53,6 +53,7 @@ errada.
 | Script | Função |
 |---|---|
 | `sei_login.py` | Adaptador de login + leitura da caixa (`caixa`, `tela`, `--json`, `--headed`). |
+| `verificar.py` | Diz o que falta no ambiente (python, playwright, navegador, variáveis, cofre, rede) e sai com código 1 enquanto faltar algo. **Rode antes de tudo.** |
 | `sei_caixa.py` | Caixa de uma unidade na visão detalhada, paginada, com filtro por login e conferência contra o caption (`--jsonl` alimenta o CSV). |
 | `sei_atribuidos.py` | Percorre as unidades do usuário e lista o que está **atribuído a ele** (filtro nativo `Ver processos atribuídos a mim`). Só leitura. |
 | `sei_login_listar.py` | Compatibilidade: atalho para `sei_login.py caixa`. |
@@ -69,6 +70,7 @@ pip install -r requirements.txt        # playwright
 python -m playwright install chromium  # navegador que o Playwright controla
 ```
 
+- Comece por `python scripts/verificar.py`: ele lista cada item e o comando que resolve.
 - **Playwright** é a única dependência obrigatória; `sei_login.py`, `sei_caixa.py` e
   `sei_atribuidos.py` param com mensagem clara se faltar.
 - **Bitwarden** (opcional): `bw serve` em `http://localhost:8087` com o item do SEI

@@ -34,6 +34,22 @@ Sob CDP, avaliar em `Page.createIsolatedWorld` é bom para **ler DOM** e péssim
 `ReferenceError: … is not defined`. Sintoma clássico: "a visão detalhada não abre" (e o
 `try/catch` engole o erro). Com Playwright, `page.evaluate` já roda no mundo principal.
 
+## Armadilhas de Playwright no SEI
+
+- **`page.click("text=Controle de Processos")` falha** quando há mais de um link com esse
+  texto (strict mode) — e falha silenciosa dentro de `try/except`. Clique pelo elemento:
+  pegue os `<a>`, filtre por `offsetParent !== null`, leia o `href` do `onclick` e navegue.
+- **`Page.evaluate: Execution context was destroyed`** acontece sempre que você avalia JS
+  logo depois de disparar navegação. Envolva em helper com retry (3–4 tentativas de ~1 s).
+- **Troca de unidade só se confirma pelo texto do topo** (`#lnkInfraUnidade`). Dormir 6 s e
+  assumir que trocou é como ler a unidade anterior e achar que leu a nova; espere até 25 s
+  e, se não mudou, reabra a tela de troca (o `infra_hash` e os radios da página anterior
+  morreram) e tente de novo.
+- Depois de trocar de unidade, a página **não** é a caixa: é preciso abrir o Controle de
+  Processos e forçar `trocarVisualizacao('D')`, esperando a `#tblProcessosDetalhado`
+  existir (até ~20 s). Tabela ausente = diagnóstico (URL, título, ids de `table`,
+  captions), não "vazio".
+
 ## Caixa de processos
 
 1. Clique em **Controle de Processos**.

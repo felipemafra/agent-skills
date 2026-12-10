@@ -29,9 +29,19 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sei_login as sl  # noqa: E402
 
 
-def trocar_unidade(page, alvo):
-    """Troca para a unidade cujo título contém `alvo` (substring, case-insensitive)."""
-    abriu = page.evaluate("""() => {
+def js_ev(page, expr, tentativas=4):
+    """page.evaluate tolerante a navegação em curso (context destroyed)."""
+    for i in range(tentativas):
+        try:
+            return page.evaluate(expr)
+        except Exception:
+            time.sleep(1 + i)
+    return None
+
+
+def _ir_troca(page):
+    """Navega para a tela 'Unidades com Permissão' pelo href assinado do link do topo."""
+    abriu = js_ev(page, """() => {
       const els = [...document.querySelectorAll('#lnkInfraUnidade')];
       const e = els.find(x => x.offsetParent !== null) || els[0];
       if (!e) return false;
@@ -41,26 +51,50 @@ def trocar_unidade(page, alvo):
       return true;
     }""")
     if not abriu:
-        return {"ok": False, "motivo": "link de unidade não encontrado"}
+        return None
     try:
         page.wait_for_load_state("networkidle", timeout=30000)
     except Exception:
         pass
     time.sleep(2)
-    opcoes = page.evaluate("""() => [...document.querySelectorAll('input[name=chkInfraItem]')]
+    return js_ev(page, """() => [...document.querySelectorAll('input[name=chkInfraItem]')]
         .map(r => ({id: r.id, valor: r.value, titulo: r.title}))""")
-    achou = [o for o in opcoes if alvo.lower() in (o["titulo"] or "").lower()]
-    if not achou:
-        return {"ok": False, "motivo": f"unidade não encontrada para '{alvo}'",
-                "unidades": [o["titulo"] for o in opcoes]}
-    page.evaluate("document.getElementById('%s').click()" % achou[0]["id"])
-    time.sleep(6)
-    try:
-        page.wait_for_load_state("networkidle", timeout=20000)
-    except Exception:
-        pass
-    atual = (page.inner_text("#lnkInfraUnidade") or "").strip()
-    return {"ok": alvo.lower() in atual.lower(), "unidade": atual, "escolhida": achou[0]["titulo"]}
+
+
+def _unidade_atual(page):
+    return (js_ev(page, """() => {const e = document.getElementById('lnkInfraUnidade');
+        return e ? e.innerText.trim() : '';}""") or "").strip()
+
+
+def trocar_unidade(page, alvo):
+    """Troca para a unidade cujo título contém `alvo`. Confirma pelo texto do topo.
+
+    A tela de troca é reaberta a cada tentativa: o `infra_hash` e os radios daquela página
+    morrem na primeira navegação, então reaproveitar o id clica em nada.
+    """
+    antes = _unidade_atual(page)
+    for tentativa in (1, 2):
+        opcoes = _ir_troca(page)
+        if opcoes is None:
+            return {"ok": False, "motivo": "link de unidade não encontrado", "unidade": antes}
+        achou = [o for o in opcoes if alvo.lower() in (o["titulo"] or "").lower()]
+        if not achou:
+            return {"ok": False, "motivo": f"unidade não encontrada para '{alvo}'",
+                    "unidade": antes, "unidades": [o["titulo"] for o in opcoes]}
+        js_ev(page, "document.getElementById('%s').click()" % achou[0]["id"])
+        limite = time.time() + 25
+        while time.time() < limite:
+            time.sleep(1)
+            atual = _unidade_atual(page)
+            if alvo.lower() in atual.lower():
+                try:
+                    page.wait_for_load_state("networkidle", timeout=15000)
+                except Exception:
+                    pass
+                return {"ok": True, "unidade": atual, "escolhida": achou[0]["titulo"],
+                        "antes": antes, "tentativa": tentativa}
+    return {"ok": False, "motivo": "troca não confirmada pelo topo", "unidade": _unidade_atual(page),
+            "escolhida": achou[0]["titulo"], "antes": antes}
 
 
 JS_PAGINA = """() => {
@@ -79,10 +113,60 @@ JS_PAGINA = """() => {
 
 
 def ler_pagina(page):
-    return page.evaluate(JS_PAGINA)
+    return js_ev(page, JS_PAGINA, tentativas=2)
+
+
+def _clicar_controle(page):
+    """Clica o link 'Controle de Processos' pelo elemento (o clique do Playwright falha
+    quando há mais de um link com esse texto)."""
+    return js_ev(page, """() => {
+      const els = [...document.querySelectorAll('a')]
+        .filter(a => /controle de processos/i.test(a.innerText || ''));
+      const vis = els.filter(a => a.offsetParent !== null);
+      const e = vis[0] || els[0];
+      if (!e) return false;
+      const m = (e.getAttribute('onclick') || '').match(/href='([^']+)'/);
+      if (m) { location.href = m[1]; return true; }
+      e.click(); return true;
+    }""")
+
+
+def diagnostico(page):
+    return js_ev(page, """() => ({
+      url: location.href,
+      titulo: document.title,
+      tabelas: [...document.querySelectorAll('table')].map(t => t.id || t.className),
+      captions: [...document.querySelectorAll('caption')].map(c => c.innerText.trim()),
+      temControle: [...document.querySelectorAll('a')].some(a => /controle de processos/i.test(a.innerText||''))
+    })""")
+
+
+def abrir_controle(page):
+    """Abre o Controle de Processos, força a visão detalhada e espera a tabela aparecer."""
+    ultimo = None
+    for tentativa in (1, 2, 3):
+        if tentativa > 1:  # já estamos na página: volta pelas vias normais
+            _clicar_controle(page)
+        else:
+            _clicar_controle(page)
+        try:
+            page.wait_for_load_state("networkidle", timeout=30000)
+        except Exception:
+            pass
+        time.sleep(2)
+        js_ev(page, "() => { try { trocarVisualizacao('D'); } catch (e) {} }")
+        limite = time.time() + 20
+        while time.time() < limite:
+            dados = ler_pagina(page)
+            if dados:
+                return dados
+            time.sleep(0.75)
+        ultimo = diagnostico(page)
+    return {"_falhou": True, "diagnostico": ultimo}
 
 
 def total_do_caption(caps):
+    """Total declarado pelo SEI no <caption> ('N registros') — mais confiável que contar <tr>."""
     for c in caps or []:
         m = re.search(r"([\d.]+)\s*registro", c or "", re.I)
         if m:
@@ -152,14 +236,13 @@ def main(argv):
                 if not info_unidade.get("ok"):
                     print(json.dumps({"troca": info_unidade}, ensure_ascii=False, indent=1))
                     return 5
-            try:
-                page.click("text=Controle de Processos", timeout=8000)
-                page.wait_for_load_state("networkidle", timeout=30000)
-            except Exception:
-                pass
-            time.sleep(3)
-            page.evaluate("() => { try { trocarVisualizacao('D'); } catch (e) {} }")
-            time.sleep(4)
+            dados = abrir_controle(page)
+            if isinstance(dados, dict) and dados.get("_falhou"):
+                print(json.dumps({"erro": "tblProcessosDetalhado nao apareceu",
+                                  "unidade": info_unidade.get("unidade"),
+                                  "diagnostico": dados.get("diagnostico")},
+                                 ensure_ascii=False, indent=1))
+                return 6
             paginas, meta = coletar(page, max_paginas)
         finally:
             browser.close()
