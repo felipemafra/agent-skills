@@ -1,7 +1,7 @@
 ---
 name: sei-brasil
 description: "Operação do SEI 4.x (Sistema Eletrônico de Informações): login, leitura de caixa, busca, edição de documentos e envio de processos."
-version: 1.0.0
+version: 2.0.0
 license: GPL-3.0
 platforms: [windows, linux, macos]
 tags: [sei, processos, govbr, edicao, automacao, playwright, cdp]
@@ -10,35 +10,82 @@ related_skills: [anonimizacao-lgpd, bitwarden-vault]
 
 # SEI 4.x (Sistema Eletrônico de Informações)
 
-Skill agnóstica de agente para operar o SEI 4.x via navegador (Playwright ou Chrome DevTools Protocol / CDP).
+Skill agnóstica de agente para operar o SEI 4.x via navegador (Playwright ou Chrome
+DevTools Protocol / CDP).
 
-## Configuração (variáveis de ambiente)
+**O que é padrão e o que não é.** O SEI é o mesmo produto em todas as instalações, então
+navegação, `infra_hash`, iframes (`ifrArvore`/`ifrVisualizacao`), tabelas `infraTable`,
+`trocarVisualizacao`/`verMeusProcessos`/`verHistorico` e o formulário de login do SIP
+(`#frmLogin`, `#txtUsuario`, `#pwdSenha`, `#selOrgao`, `MaskedPassword`, `acaoLogin(2)`)
+são iguais em qualquer órgão. O que muda é a **entrega**: id do botão de acesso, se o
+`selOrgao` traz lista de órgãos, captcha depois da primeira falha, e instâncias que
+substituem o login por SSO (gov.br/ICP-Brasil).
 
-Configure antes de rodar os scripts:
+**Cobertura verificada:**
 
-- `SEI_URL`: URL base da instância do SEI (ex.: `https://sei.orgao.gov.br`).
-- `SEI_ORGAO`: sigla do órgão no seletor de login (quando aplicável).
-- `SEI_CDP_PORT`: porta do Chromium/Chrome em modo debug (padrão `9333`).
-- `SEI_CDP_MATCH`: trecho da URL para localizar a aba aberta do SEI (padrão `sei`).
+| Instância | Botão de acesso | `selOrgao` | Estado |
+|---|---|---|---|
+| Ebserh (`sei.ebserh.gov.br`) | `#sbmAcessar` | lista de hospitais | fluxo completo testado até a caixa |
+| UFRGS (`sei.ufrgs.br`) | `#Acessar` | lista de unidades | só a tela foi lida |
+| FURG (`sei.furg.br`) | `#Acessar` | lista de unidades | só a tela foi lida |
 
-## Skills recomendadas
+Outras instalações: rode `sei_login.py tela`, registre a diferença em
+`references/login-adapters.md` e não presuma que o login passou — recusa com a mesma
+frase ("Usuário ou Senha Inválida") é o sintoma de órgão não selecionado, não de senha
+errada.
 
-- **`bitwarden-vault`**: para obter usuário/senha sem expor credenciais no histórico do agente.
-- **`anonimizacao-lgpd`**: rode `--check` e anonimize documentos com dados pessoais **antes** de enviar qualquer conteúdo para o LLM.
+## Configuração
 
-## Regras de segurança e operação
+- `SEI_URL` — **obrigatório**, ex.: `https://sei.exemplo.gov.br` (a raiz já redireciona
+  para o login da instalação).
+- `SEI_ORGAO` — substring do órgão no `#selOrgao` (ex.: `HUSE-Unirio`). Necessário
+  quando a instância lista mais de um órgão; ignorado quando não há lista.
+- `SEI_USUARIO` / `SEI_SENHA` — alternativa ao cofre. O login vai **sem domínio**: o SEI
+  recusa `usuario@dominio` e responde "Usuário ou Senha Inválida", que parece senha
+  errada.
+- `SEI_ITEM_HINT` — termo para localizar o item no cofre (padrão `sei`).
+- `SEI_CDP_PORT` — porta do navegador em modo debug (padrão `9333`) para os scripts CDP.
+- `BW_URL` — daemon do Bitwarden (padrão `http://localhost:8087`). `HERMES_BW_URL`
+  continua aceito por compatibilidade.
 
-1. **Nunca envie dados pessoais (PII) brutos ou documentos sigilosos para o LLM** — use `anonimizacao-lgpd` antes de ler processos restritos.
-2. **Nunca peça senha no chat** — use variáveis de ambiente ou `bitwarden-vault` (`bw serve`).
-3. **Confirmação antes de ações irreversíveis:** sempre confirme com o usuário antes de assinar, enviar processo para outra unidade, concluir processo ou alterar nível de acesso.
-
-## Scripts disponíveis (`scripts/`)
+## Scripts (`scripts/`)
 
 | Script | Função |
 |---|---|
-| `sei_cdp.py` | Executa JavaScript na aba aberta do SEI via CDP (`127.0.0.1:$SEI_CDP_PORT`). |
+| `sei_login.py` | Adaptador de login + leitura da caixa (`caixa`, `tela`, `--json`, `--headed`). |
+| `sei_atribuidos.py` | Percorre as unidades do usuário e lista o que está **atribuído a ele** (filtro nativo `Ver processos atribuídos a mim`). Só leitura. |
+| `sei_login_listar.py` | Compatibilidade: atalho para `sei_login.py caixa`. |
+| `sei_cdp.py` | Executa JavaScript na aba já aberta do SEI via CDP. |
 | `cdp_tabs.py` | Lista, abre ou fecha abas no navegador conectado via CDP. |
-| `sei_login_listar.py` | Faz login via Playwright e lista processos da caixa de entrada. |
-| `caixa_para_csv.py` | Exporta a tabela da caixa de processos para CSV. |
-| `emails_para_pdf.py` | Converte e-mails/threads em PDF formatado para juntada no SEI. |
+| `caixa_para_csv.py` | Exporta as páginas da caixa (JSONL) para CSV. |
+| `emails_para_pdf.py` | Converte e-mails/threads em PDF formatado para juntada. |
 | `pdf_streams.py` | Inspeciona/extrai streams de PDFs gerados pelo SEI. |
+
+## Regras de segurança e operação
+
+1. **Nunca envie PII bruta nem documento restrito ao LLM** — use `anonimizacao-lgpd`
+   antes de ler processo restrito/sigiloso.
+2. **Nunca peça senha no chat** — use `bitwarden-vault` (`bw serve`) ou variáveis de
+   ambiente, e mantenha o valor só em variável: nada de JSON temporário com senha.
+3. **Confirmação antes de ação irreversível:** assinar, enviar processo para outra
+   unidade, concluir processo ou alterar nível de acesso só depois do "pode" explícito.
+   A skill autentica, lê, preenche e — quando pedido — tramita; **para antes do clique de
+   assinar**.
+4. **Nunca montar URL de ação à mão.** `controlador.php?acao=...` sem o `infra_hash` da
+   sessão devolve "Link sem assinatura" e derruba a sessão. Parta sempre de um link da
+   página atual (menu, pesquisa rápida, `onclick`).
+5. **Login é adaptativo, não mágico:** se `sei_login.py` devolver `motivo` de SSO ou de
+   captcha, pare e resolva no navegador — esta skill não automatiza SSO nem captcha.
+
+## Referências (carregar sob demanda)
+
+- Telas de login, campos mascarados e variações por instalação: `references/login-adapters.md`
+- Navegação, `infra_hash`, iframes, atribuídos a mim e extração: `references/navegacao-e-extracao.md`
+- Modelo de despacho de resposta: `templates/despacho-resposta.md`
+
+## Skill complementar por instituição
+
+O que é da instalação — URL, valor do órgão no selector, ids e nomes das unidades,
+marcadores internos, item do cofre, fluxo de atribuição — mora em skill própria
+(ex.: `sei-hub-brasil`), que referencia esta. Não traga esses dados para cá: é o caminho
+mais curto para vazar dado de um órgão em repositório público.

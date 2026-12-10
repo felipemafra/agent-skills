@@ -2,12 +2,9 @@
 name: windows-desempenho-e-logs
 description: "Analisar logs e performance do Windows e propor melhorias."
 version: 1.0.0
-author: Hermes Agent
 license: MIT
 platforms: [windows]
-metadata:
-  hermes:
-    tags: [windows, logs, event-log, desempenho, performance, limpeza, outlook, diagnostico]
+tags: [windows, logs, event-log, desempenho, performance, limpeza, outlook, diagnostico]
 ---
 
 # Desempenho e logs do Windows

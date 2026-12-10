@@ -2,12 +2,9 @@
 name: windows-memoria-e-autostart
 description: "Diagnosticar RAM e enxugar autostart no Windows."
 version: 1.0.0
-author: Hermes Agent
 license: MIT
 platforms: [windows]
-metadata:
-  hermes:
-    tags: [windows, memoria, ram, autostart, edge, webview2, desempenho]
+tags: [windows, memoria, ram, autostart, edge, webview2, desempenho]
 ---
 
 # Memória e inicialização no Windows

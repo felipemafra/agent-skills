@@ -2,12 +2,9 @@
 name: gdrive-fs-loop-cpu
 description: "Drive FS com CPU alta: achar o arquivo em loop e destravar."
 version: 1.0.0
-author: Hermes Agent
 license: MIT
 platforms: [windows]
-metadata:
-  hermes:
-    tags: [windows, google-drive, drivefs, cpu, sync, desempenho]
+tags: [windows, google-drive, drivefs, cpu, sync, desempenho]
 ---
 
 # Google Drive FS com consumo de CPU constante

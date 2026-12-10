@@ -2,12 +2,9 @@
 name: windows-dispositivos-drivers
 description: "Diagnosticar e reparar dispositivo/driver PnP no Windows."
 version: 1.0.0
-author: Hermes Agent
 license: MIT
 platforms: [windows]
-metadata:
-  hermes:
-    tags: [windows, pnp, driver, device-manager, hid, touchpad, usb, hardware]
+tags: [windows, pnp, driver, device-manager, hid, touchpad, usb, hardware]
 ---
 
 # Dispositivo e driver (PnP) no Windows

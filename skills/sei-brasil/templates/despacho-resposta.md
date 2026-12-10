@@ -5,8 +5,8 @@ frases curtas, tudo referenciado por documento e processo. Nunca assinar; entreg
 usuário e inserir no SEI só depois do "pode".
 
 ```
-HOSPITAL UNIVERSITÁRIO DOS SERVIDORES DO ESTADO DA UNIVERSIDADE
-FEDERAL DO ESTADO DO RIO DE JANEIRO
+<NOME COMPLETO DO ÓRGÃO, EM CAIXA ALTA, COMO NO TIMBRE OFICIAL>
+<UNIDADE EMITENTE>
 
 Processo nº <número>
 Interessado: <unidade que originou a demanda>
@@ -45,7 +45,7 @@ Regras:
   ("o objeto aqui é X ou Y?") custa menos que reescrever a minuta e que assinar premissa errada.
 - **Objeto provisório tem itens próprios:** vigência ("até a conclusão do processo <n>"), o que a
   unidade fará agora (teste por amostragem, com registro do resultado nos autos) e quem informa a
-  ativação lógica (SETISD/UISTI — ponto de origem, switch, VLAN, endereçamento). Não tratar
+  ativação lógica (a unidade de infraestrutura de TI — ponto de origem, switch, VLAN, endereçamento). Não tratar
   provisório como demanda de projeto novo.
 - Um assunto por item numerado; sem adjetivo e sem "é importante ressaltar".
 - Toda afirmação de escopo cita o documento que a prova (anexo, caderno, edital, despacho).
@@ -53,8 +53,8 @@ Regras:
   usuário e oferecer remover.
 - Não encerrar o processo por conta própria: responder e informar a ação seguinte é decisão dele.
 - **Relacionar, nunca anexar** (item 5a/5b). Anexar é permanente, tira a independência do processo e
-  impede documentos novos nele; o manual confirma que só o administrador desfaz. Ver
-  `references/processos-relacionados-e-anexos.md`.
+  impede documentos novos nele, e só o administrador do sistema desfaz. Relacionar é reversível;
+  anexar não.
 - **O corpo termina em "Atenciosamente," — sem nome, sem cargo, sem linha de assinatura.** O SEI
   insere nome e cargo do cadastro do signatário no carimbo da assinatura eletrônica, então escrever
   isso no corpo duplica a qualificação — e inventar cargo, ou copiar o de outro membro da equipe, é

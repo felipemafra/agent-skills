@@ -2,12 +2,9 @@
 name: windows-navegador-padrao
 description: "Definir navegador padrão no Windows 11 pela UI, com prova."
 version: 1.0.0
-author: Hermes Agent
 license: MIT
 platforms: [windows]
-metadata:
-  hermes:
-    tags: [windows, default-apps, navegador, firefox, userchoice, gpo]
+tags: [windows, default-apps, navegador, firefox, userchoice, gpo]
 ---
 
 # Trocar o navegador padrão no Windows 11
