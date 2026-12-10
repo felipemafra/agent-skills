@@ -102,6 +102,8 @@ python -m playwright install chromium  # navegador que o Playwright controla
 
 - Telas de login, campos mascarados e variações por instalação: `references/login-adapters.md`
 - Navegação, `infra_hash`, iframes, atribuídos a mim e extração: `references/navegacao-e-extracao.md`
+- Link entre documentos (`ancora_sei`/`linkseiDialog`), fallback `infraTooltipMostrar` e estilo de
+  tabela que sobrevive ao salvar: `references/links-e-formatacao.md`
 - Modelo de despacho de resposta: `templates/despacho-resposta.md`
 
 ## Skill complementar por instituição
