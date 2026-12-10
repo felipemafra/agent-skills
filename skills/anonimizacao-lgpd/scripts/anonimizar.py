@@ -11,7 +11,7 @@ Uso:
   python anonimizar.py <arquivo> --restaurar <mapa.json> [-o original.txt]
 
 Formatos de entrada: .pdf (pdftotext), .docx/.xlsx/.pptx (unzip+xml), .html/.htm, .txt/.md
-Mapa de reidentificacao: %LOCALAPPDATA%/sei-pii/maps/ (FORA do HERMES_HOME, nao sincroniza).
+Mapa de reidentificacao: %LOCALAPPDATA%/sei-pii/maps/ (FORA do repositorio, nao sincroniza).
 """
 from __future__ import annotations
 
