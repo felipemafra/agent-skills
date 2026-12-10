@@ -53,6 +53,7 @@ errada.
 | Script | Função |
 |---|---|
 | `sei_login.py` | Adaptador de login + leitura da caixa (`caixa`, `tela`, `--json`, `--headed`). |
+| `sei_caixa.py` | Caixa de uma unidade na visão detalhada, paginada, com filtro por login e conferência contra o caption (`--jsonl` alimenta o CSV). |
 | `sei_atribuidos.py` | Percorre as unidades do usuário e lista o que está **atribuído a ele** (filtro nativo `Ver processos atribuídos a mim`). Só leitura. |
 | `sei_login_listar.py` | Compatibilidade: atalho para `sei_login.py caixa`. |
 | `sei_cdp.py` | Executa JavaScript na aba já aberta do SEI via CDP. |
@@ -60,6 +61,24 @@ errada.
 | `caixa_para_csv.py` | Exporta as páginas da caixa (JSONL) para CSV. |
 | `emails_para_pdf.py` | Converte e-mails/threads em PDF formatado para juntada. |
 | `pdf_streams.py` | Inspeciona/extrai streams de PDFs gerados pelo SEI. |
+
+## Dependências
+
+```bash
+pip install -r requirements.txt        # playwright
+python -m playwright install chromium  # navegador que o Playwright controla
+```
+
+- **Playwright** é a única dependência obrigatória; `sei_login.py`, `sei_caixa.py` e
+  `sei_atribuidos.py` param com mensagem clara se faltar.
+- **Bitwarden** (opcional): `bw serve` em `http://localhost:8087` com o item do SEI
+  guardado (ver skill `bitwarden-vault`). Sem cofre, use `SEI_USUARIO`/`SEI_SENHA`.
+- **`anonimizacao-lgpd`** (recomendada, não incluída): obrigatória antes de ler processo
+  com dado pessoal. Vive no catálogo genérico
+  (`https://github.com/felipemafra/agent-skills` → `skills/anonimizacao-lgpd`).
+- **`bitwarden-vault`** (recomendada, não incluída): mesmo catálogo.
+- Scripts puros de CDP (`sei_cdp.py`, `cdp_tabs.py`) exigem um navegador já aberto com
+  `--remote-debugging-port=$SEI_CDP_PORT`; não precisam de Playwright.
 
 ## Regras de segurança e operação
 

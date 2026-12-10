@@ -38,9 +38,10 @@ Sob CDP, avaliar em `Page.createIsolatedWorld` é bom para **ler DOM** e péssim
 
 1. Clique em **Controle de Processos**.
 2. Visão detalhada: `trocarVisualizacao('D')`, depois ler `#tblProcessosDetalhado`.
-3. **Mapeie as colunas pelo texto do cabeçalho**, não por índice: a mesma tela tem 11
-   colunas numa instalação e 14 em outra, e a posição de "Marcadores"/"Anotação" muda.
-   Índice fixo quebra silenciosamente (lê a coluna errada).
+3. **Mapeie as colunas pelo texto do cabeçalho**, não por índice: a mesma tabela lógica
+   aparece com 11, 14 ou mais colunas dependendo da instalação e até da tela (medido numa
+   mesma instância: 14 na caixa da unidade e 11 na lista de atribuídos), e a posição de
+   "Marcadores"/"Anotação" muda. Índice fixo quebra silenciosamente (lê a coluna errada).
 4. Total confiável: o `<caption>` ("N registros") — não o número de `<tr>`, que inclui
    linhas de agrupamento.
 5. Paginação: `infraAcaoPaginar('+',0,'Infra',null)`; some com a página se houver erro de
