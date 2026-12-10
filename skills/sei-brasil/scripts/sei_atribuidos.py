@@ -8,6 +8,7 @@ troca a cada iteração — os radios e o `infra_hash` dela não sobrevivem a um
 
 Uso:
     python sei_atribuidos.py                 # resumo legível
+    python sei_atribuidos.py --com-data      # inclui data da última modificação
     python sei_atribuidos.py --json          # JSON (uma entrada por designação)
     python sei_atribuidos.py --jsonl saida.jsonl
 
@@ -21,6 +22,14 @@ import os
 import re
 import sys
 import time
+def dorme(segundos):
+    """Espera fixa calibrável: SEI_ESPERA_FACTOR escala as pausas (padrão 0.3, medido).
+
+    As pausas existem porque o SEI renderiza por ajax; o fator permite medir o mínimo
+    seguro por unidade em vez de chutar. Ver references/desempenho.md.
+    """
+    f = float(os.environ.get("SEI_ESPERA_FACTOR", "0.3") or 0.3)
+    time.sleep(segundos * f)
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sei_login as sl  # noqa: E402
@@ -38,7 +47,7 @@ def clique_texto(page, texto, exato=True, timeout=15):
       a.click(); return true;
     }""", {"t": texto, "exato": exato})
     if ok:
-        time.sleep(2)
+        dorme(2)
         try:
             page.wait_for_load_state("networkidle", timeout=timeout * 1000)
         except Exception:
@@ -67,7 +76,7 @@ def abrir_troca(page):
         page.wait_for_load_state("networkidle", timeout=30000)
     except Exception:
         pass
-    time.sleep(2)
+    dorme(2)
     return bool(page.query_selector("input[name=chkInfraItem]"))
 
 
@@ -87,18 +96,74 @@ def ir_para_troca(page):
 
 
 def ler_detalhada(page):
-    """Cabeçalho + linhas da visão detalhada; devolve (cabecalho, linhas)."""
+    """Cabeçalho + linhas da visão detalhada; devolve (cabecalho, linhas, hrefs)."""
     dados = page.evaluate("""() => {
       const t = document.getElementById('tblProcessosDetalhado');
       if (!t) return null;
       const norm = s => (s || '').replace(/\\s+/g, ' ').trim();
       const cab = [...t.rows[0].cells].map(c => norm(c.innerText));
       const n = cab.length;
-      const linhas = [...t.rows].slice(1).map(r => [...r.cells].map(c => norm(c.innerText)))
-                       .filter(r => r.length === n);
-      return {cab, linhas};
+      const linhas = [];
+      const hrefs = [];
+      for (const r of [...t.rows].slice(1)) {
+        const cells = [...r.cells];
+        if (cells.length !== n) continue;
+        linhas.push(cells.map(c => norm(c.innerText)));
+        const a = r.querySelector('a[href*="procedimento_trabalhar"]');
+        hrefs.push(a ? new URL(a.getAttribute('href'), location.href).href : null);
+      }
+      return {cab, linhas, hrefs};
     }""")
-    return (dados or {}).get("cab"), (dados or {}).get("linhas")
+    return (dados or {}).get("cab"), (dados or {}).get("linhas"), (dados or {}).get("hrefs")
+
+
+def ultima_modificacao(page, href):
+    """Abre o processo na página atual e lê a data/hora mais recente do histórico."""
+    if not href:
+        return ""
+    try:
+        page.goto(href, wait_until="domcontentloaded", timeout=25000)
+        try:
+            page.wait_for_load_state("networkidle", timeout=15000)
+        except Exception:
+            pass
+        dorme(1.5)
+        clicou = False
+        for fr in [page.main_frame] + list(page.frames):
+            try:
+                ok = fr.evaluate("""() => {
+                  const el = document.querySelector('a[href*="procedimento_consultar_historico"], img[title*="Consultar Andamento"], a[title*="Consultar Andamento"]');
+                  if (!el) return false;
+                  const a = el.tagName === 'A' ? el : el.closest('a');
+                  if (a) { a.click(); return true; }
+                  el.click(); return true;
+                }""")
+                if ok:
+                    clicou = True
+                    break
+            except Exception:
+                continue
+        if not clicou:
+            return ""
+        dorme(2)
+        try:
+            page.wait_for_load_state("networkidle", timeout=15000)
+        except Exception:
+            pass
+        for fr in [page.main_frame] + list(page.frames):
+            try:
+                data = fr.evaluate("""() => {
+                  const t = document.getElementById('tblHistorico');
+                  if (!t || t.rows.length < 2) return '';
+                  return (t.rows[1].cells[0]?.innerText || '').replace(/\\s+/g, ' ').trim();
+                }""")
+                if data:
+                    return data
+            except Exception:
+                continue
+        return ""
+    except Exception:
+        return ""
 
 
 def mapear(cab, linha):
@@ -116,9 +181,10 @@ def mapear(cab, linha):
     return d
 
 
-def coletar(page):
+def coletar(page, com_data=False):
     """Percorre as unidades e devolve [{unidade, processo, ...}]."""
     registro = []
+    cache_data = {}
     lista = unidades(page)
     if not lista:
         return registro, {"erro": "lista de unidades vazia"}
@@ -133,7 +199,7 @@ def coletar(page):
         if not atual:
             continue
         page.evaluate("document.getElementById('%s').click()" % atual)
-        time.sleep(6)
+        dorme(6)
         try:
             page.wait_for_load_state("networkidle", timeout=20000)
         except Exception:
@@ -142,22 +208,28 @@ def coletar(page):
 
         clique_texto(page, "Controle de Processos")
         teve_link = clique_texto(page, "Ver processos atribuídos a mim", exato=False)
-        time.sleep(4)
+        dorme(4)
         # visão detalhada é função da página (mundo principal do frame)
         page.evaluate("() => { try { trocarVisualizacao('D'); } catch (e) {} }")
-        time.sleep(5)
-        cab, linhas = ler_detalhada(page)
+        dorme(5)
+        cab, linhas, hrefs = ler_detalhada(page)
         if cab is None:
             page.wait_for_load_state("networkidle", timeout=20000)
-            time.sleep(6)
-            cab, linhas = ler_detalhada(page)
+            dorme(6)
+            cab, linhas, hrefs = ler_detalhada(page)
         if cab is None:
             registro.append({"unidade": unidade, "vazio": True, "link_filtro": teve_link,
                              "captions": page.evaluate("[...document.querySelectorAll('caption')].map(c=>c.innerText.trim())")})
             continue
-        for linha in linhas or []:
+        for idx, linha in enumerate(linhas or []):
             item = mapear(cab, linha)
             item["unidade"] = unidade
+            if com_data:
+                proc = item.get("Processo", "")
+                if proc not in cache_data:
+                    href = hrefs[idx] if hrefs and idx < len(hrefs) else None
+                    cache_data[proc] = ultima_modificacao(page, href)
+                item["Última Modificação"] = cache_data[proc]
             registro.append(item)
     return registro, {"unidades": [u["titulo"] for u in lista]}
 
@@ -174,7 +246,7 @@ def main(argv):
             if not log.get("ok"):
                 print(json.dumps({"login": log}, ensure_ascii=False, indent=1))
                 return 3
-            registro, meta = coletar(page)
+            registro, meta = coletar(page, com_data="--com-data" in argv)
         finally:
             browser.close()
 
@@ -193,8 +265,9 @@ def main(argv):
     vazias = [r["unidade"] for r in registro if r.get("vazio")]
     print(f"{len(processos)} designações, {len(distintos)} processos distintos")
     for r in processos:
+        extra = f" | {r.get('Última Modificação', '')}" if "--com-data" in argv else ""
         print(f"  {r.get('Processo')} | {r.get('unidade')} | {r.get('Tipo', '')} | "
-              f"{r.get('Especificação', '')} | {r.get('Marcadores', '')}")
+              f"{r.get('Especificação', '')} | {r.get('Marcadores', '')}{extra}")
     for v in vazias:
         print(f"  (nenhum atribuído em {v})")
     return 0
