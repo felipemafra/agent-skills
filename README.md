@@ -9,6 +9,7 @@ Coleção de skills agnósticas de agente focadas em segurança, privacidade (LG
 | `bitwarden-vault` | Uso seguro do Bitwarden CLI (`bw`) e daemon (`bw serve`) sem expor a senha mestra ou segredos no contexto do agente. | [`skills/bitwarden-vault`](skills/bitwarden-vault) |
 | `anonimizacao-lgpd` | Detecção e anonimização determinística de dados pessoais (PII) em PDF, DOCX, HTML e TXT antes do envio para LLMs. | [`skills/anonimizacao-lgpd`](skills/anonimizacao-lgpd) |
 | `sei-brasil` | Operação agnóstica do SEI 4.x (login, caixa, busca, edição e envio de processos via Playwright/CDP). | [`skills/sei-brasil`](skills/sei-brasil) |
+| `diretrizes-operacionais` | Protocolo agnóstico de trilhas (A/B/C/D), calibração de falhas e economia de contexto para agentes. | [`skills/diretrizes-operacionais`](skills/diretrizes-operacionais) |
 
 ## Instruções para Agentes (Como importar)
 
