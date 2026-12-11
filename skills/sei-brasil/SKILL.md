@@ -57,8 +57,7 @@ errada.
 | `sei_caixa.py` | Caixa de uma unidade na visão detalhada, paginada, com filtro por login e conferência contra o caption (`--jsonl` alimenta o CSV). |
 | `sei_atribuidos.py` | Percorre as unidades do usuário e lista o que está **atribuído a ele** (filtro nativo `Ver processos atribuídos a mim`). Só leitura. |
 | `sei_login_listar.py` | Compatibilidade: atalho para `sei_login.py caixa`. |
-| `sei_cdp.py` | Executa JavaScript na aba já aberta do SEI via CDP. |
-| `cdp_tabs.py` | Lista, abre ou fecha abas no navegador conectado via CDP. |
+| `sei_cdp.py` | **Transporte CDP completo** (sem Playwright): `estado`, `login`, `caixa`, `abrir`, `doc`, `pesquisa`, `js <expr>`, `abas`, `abrir-aba`, `fechar-aba`, `orgaos`, `configurar`. Fala direto com o navegador já aberto em `--remote-debugging-port`, em stdlib pura. |
 | `caixa_para_csv.py` | Exporta as páginas da caixa (JSONL) para CSV. |
 | `emails_para_pdf.py` | Converte e-mails/threads em PDF formatado para juntada. |
 | `pdf_streams.py` | Inspeciona/extrai streams de PDFs gerados pelo SEI. |
@@ -79,8 +78,15 @@ python -m playwright install chromium  # navegador que o Playwright controla
   com dado pessoal. Vive no catálogo genérico
   (`https://github.com/felipemafra/agent-skills` → `skills/anonimizacao-lgpd`).
 - **`bitwarden-vault`** (recomendada, não incluída): mesmo catálogo.
-- Scripts puros de CDP (`sei_cdp.py`, `cdp_tabs.py`) exigem um navegador já aberto com
-  `--remote-debugging-port=$SEI_CDP_PORT`; não precisam de Playwright.
+- **`sei_cdp.py`** é o transporte alternativo, sem Playwright: exige só um navegador já aberto
+  com `--remote-debugging-port` (aceita `SEI_CDP_PORT` ou `SEI_CDP_PORTA`; se não responder,
+  descobre a porta em `%LOCALAPPDATA%\chromium\*\DevToolsActivePort`). Use quando a máquina não
+  tem Playwright, quando a sessão é longa com muitas leituras pequenas, ou quando precisa de
+  controle de frame/mundo isolado. Para varredura completa, o caminho Playwright mede menos tempo.
+  Primeira vez: `python scripts/sei_cdp.py orgaos` (lista `#selOrgao` por HTTP, sem navegador) e
+  `python scripts/sei_cdp.py configurar` (pergunta URL e órgão uma vez e grava em
+  `%APPDATA%\sei-cdp\config.json`; sem terminal, sai com código 2 e diz o que definir).
+  Precedência: ambiente > `.env` > config > padrão.
 
 ## Regras de segurança e operação
 
