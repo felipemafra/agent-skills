@@ -1,3 +1,6 @@
 # Dependencias dos scripts da skill sei-brasil
 # pip install -r requirements.txt && python -m playwright install chromium
 playwright>=1.40
+
+# Opcional, para scripts/pdf_logo_extrair.py (extrai a faixa de logotipos de um export do SEI):
+#   pip install pypdf pillow

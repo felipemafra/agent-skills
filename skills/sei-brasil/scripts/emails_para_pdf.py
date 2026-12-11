@@ -7,7 +7,7 @@ Uso (Windows, com Outlook desktop aberto na caixa do usuario):
       --termos "os 24,os24,telecom,projeto basico,backbone" \
       --excluir "nota fiscal,nfcom,faturamento,reajuste" \
       --titulo "OS 24/2026 - Projeto Basico de Telecomunicacoes" \
-      --processo "23477.006600/2026-28" --objeto "..." --contratada "..." \
+      --processo "NNNNN.NNNNNN/AAAA-NN" --objeto "..." --contratada "..." \
       --interessado "..." --assunto-processo "..." \
       --saida "C:/.../trocas.html"
 

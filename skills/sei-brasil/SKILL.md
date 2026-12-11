@@ -61,6 +61,7 @@ errada.
 | `caixa_para_csv.py` | Exporta as páginas da caixa (JSONL) para CSV. |
 | `emails_para_pdf.py` | Converte e-mails/threads em PDF formatado para juntada. |
 | `pdf_streams.py` | Inspeciona/extrai streams de PDFs gerados pelo SEI. |
+| `pdf_logo_extrair.py` | Extrai a faixa de logotipos do topo de um PDF exportado do SEI (compõe sobre branco quando há `/SMask`) para reusar no documento montado fora do SEI. |
 
 ## Dependências
 
@@ -111,6 +112,8 @@ python -m playwright install chromium  # navegador que o Playwright controla
 - Link entre documentos (`ancora_sei`/`linkseiDialog`), fallback `infraTooltipMostrar` e estilo de
   tabela que sobrevive ao salvar: `references/links-e-formatacao.md`
 - Modelo de despacho de resposta: `templates/despacho-resposta.md`
+- Documento em PDF com o visual de export do SEI (faixa de logotipos, bloco de endereço da unidade,
+  rodapé `SEI <proc> / pg. N`, tipografia leve e conferência): `references/documento-pdf-padrao-sei.md`
 
 ## Skill complementar por instituição
 
