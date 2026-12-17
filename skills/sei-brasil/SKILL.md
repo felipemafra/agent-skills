@@ -1,7 +1,7 @@
 ---
 name: sei-brasil
 description: "Operação do SEI 4.x (Sistema Eletrônico de Informações): login, leitura de caixa, busca, edição de documentos e envio de processos."
-version: 2.0.0
+version: 2.1.0
 license: GPL-3.0
 platforms: [windows, linux, macos]
 tags: [sei, processos, govbr, edicao, automacao, playwright, cdp]
@@ -56,7 +56,6 @@ errada.
 | `verificar.py` | Diz o que falta no ambiente (python, playwright, navegador, variáveis, cofre, rede) e sai com código 1 enquanto faltar algo. **Rode antes de tudo.** |
 | `sei_caixa.py` | Caixa de uma unidade na visão detalhada, paginada, com filtro por login e conferência contra o caption (`--jsonl` alimenta o CSV). |
 | `sei_atribuidos.py` | Percorre as unidades do usuário e lista o que está **atribuído a ele** (filtro nativo `Ver processos atribuídos a mim`). Só leitura. |
-| `sei_login_listar.py` | Compatibilidade: atalho para `sei_login.py caixa`. |
 | `sei_cdp.py` | **Transporte CDP completo** (sem Playwright): `estado`, `login`, `caixa`, `abrir`, `doc`, `pesquisa`, `js <expr>`, `abas`, `abrir-aba`, `fechar-aba`, `orgaos`, `configurar`. Fala direto com o navegador já aberto em `--remote-debugging-port`, em stdlib pura. |
 | `caixa_para_csv.py` | Exporta as páginas da caixa (JSONL) para CSV. |
 | `emails_para_pdf.py` | Converte e-mails/threads em PDF formatado para juntada. |
@@ -104,11 +103,26 @@ python -m playwright install chromium  # navegador que o Playwright controla
    página atual (menu, pesquisa rápida, `onclick`).
 5. **Login é adaptativo, não mágico:** se `sei_login.py` devolver `motivo` de SSO ou de
    captcha, pare e resolva no navegador — esta skill não automatiza SSO nem captcha.
+6. **Gravar documento não é o clique que devolve `ok`.** A prova é a **versão nova relida**:
+   `OK n+1` / `hdnVersao` ou a linha `Lista de Versões (N registros)` com usuário e data/hora.
+   Salvar cria versão nova; **não invente efeito colateral** ("derruba assinatura", "notifica a
+   unidade") que você não leu na página.
+7. **Documento juntado como PDF é anexo e não se edita:** para acrescentar conteúdo ao processo,
+   cria-se documento SEI próprio. Trocar o arquivo de um documento externo preserva `id_documento`
+   e número SEI (muda só o `id_anexo`); documento já assinado exige excluir e reincluir, e aí o
+   número muda — confirme com o usuário antes.
+8. **Uma edição por vez, com o texto novo reportado em uma linha.** Trecho que o usuário citou
+   costuma ser compressão, não texto literal: localize o parágrafo real e reescreva apenas o que
+   foi pedido, mantendo sujeito e objeto originais.
 
 ## Referências (carregar sob demanda)
 
 - Telas de login, campos mascarados e variações por instalação: `references/login-adapters.md`
 - Navegação, `infra_hash`, iframes, atribuídos a mim e extração: `references/navegacao-e-extracao.md`
+- Edição no editor (CKEditor): abrir a URL do editor, escolher a instância do corpo, `updateElement()`
+  + `submit()` para salvar, provar a versão nova, markup inline/entidades HTML, recriar o frame de
+  visualização, anexo PDF, troca de arquivo preservando o número e modelo interno:
+  `references/edicao-documento-ckeditor.md`
 - Link entre documentos (`ancora_sei`/`linkseiDialog`), fallback `infraTooltipMostrar` e estilo de
   tabela que sobrevive ao salvar: `references/links-e-formatacao.md`
 - Modelo de despacho de resposta: `templates/despacho-resposta.md`
