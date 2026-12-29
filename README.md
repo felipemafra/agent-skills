@@ -19,6 +19,18 @@ Coleção de skills agnósticas de agente focadas em segurança, privacidade (LG
 | `windows-dispositivos-drivers` | Diagnóstico de dispositivos, drivers OEM e periféricos HID/touchpad no Windows. | [`skills/windows-dispositivos-drivers`](skills/windows-dispositivos-drivers) |
 | `windows-memoria-e-autostart` | Análise de consumo de memória e remoção segura de processos em autostart no Windows. | [`skills/windows-memoria-e-autostart`](skills/windows-memoria-e-autostart) |
 | `windows-navegador-padrao` | Verificação e ajuste de navegador padrão e associações HTTP/HTTPS no Windows. | [`skills/windows-navegador-padrao`](skills/windows-navegador-padrao) |
+| `architecture-diagram` | Dark-themed SVG architecture/cloud/infra diagrams as HTML. | [`skills/architecture-diagram`](skills/architecture-diagram) |
+| `biblioteca-skills-publica` | Publicar skills anonimizadas e agnósticas de agente. | [`skills/biblioteca-skills-publica`](skills/biblioteca-skills-publica) |
+| `github` | GitHub via gh CLI: PRs, issues, reviews, repos, auth. | [`skills/github`](skills/github) |
+| `google-workspace` | Gmail, Calendar, Drive, Docs, Sheets via gws CLI or Python. | [`skills/google-workspace`](skills/google-workspace) |
+| `hermes-agent` | Use, configure, theme, extend, and orchestrate Hermes Agent. | [`skills/hermes-agent`](skills/hermes-agent) |
+| `himalaya` | Himalaya CLI: IMAP/SMTP email from terminal. | [`skills/himalaya`](skills/himalaya) |
+| `maps` | Geocode, POIs, routes, timezones via OpenStreetMap/OSRM. | [`skills/maps`](skills/maps) |
+| `microsoft-office` | Create, read, and edit Word, PowerPoint, and Excel files. | [`skills/microsoft-office`](skills/microsoft-office) |
+| `p5js` | p5.js sketches: gen art, shaders, interactive, 3D. | [`skills/p5js`](skills/p5js) |
+| `pdf` | PDF files: create, read, merge, fill, OCR, edit text. | [`skills/pdf`](skills/pdf) |
+| `repo-publico-sem-pii` | Tornar skill/repo público genérico, sem PII e testado. | [`skills/repo-publico-sem-pii`](skills/repo-publico-sem-pii) |
+| `upscaling-fotos-fidelidade` | Ampliar foto sem alterar rostos: fiel ou híbrido. | [`skills/upscaling-fotos-fidelidade`](skills/upscaling-fotos-fidelidade) |
 | `arxiv` | Search arXiv papers by keyword, author, category, or ID. | [`skills/arxiv`](skills/arxiv) |
 | `ascii-video` | ASCII video: convert video/audio to colored ASCII MP4/GIF. | [`skills/ascii-video`](skills/ascii-video) |
 | `baoyu-infographic` | Infographics: 21 layouts x 21 styles (信息图, 可视化). | [`skills/baoyu-infographic`](skills/baoyu-infographic) |
