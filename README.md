@@ -19,6 +19,42 @@ Coleção de skills agnósticas de agente focadas em segurança, privacidade (LG
 | `windows-dispositivos-drivers` | Diagnóstico de dispositivos, drivers OEM e periféricos HID/touchpad no Windows. | [`skills/windows-dispositivos-drivers`](skills/windows-dispositivos-drivers) |
 | `windows-memoria-e-autostart` | Análise de consumo de memória e remoção segura de processos em autostart no Windows. | [`skills/windows-memoria-e-autostart`](skills/windows-memoria-e-autostart) |
 | `windows-navegador-padrao` | Verificação e ajuste de navegador padrão e associações HTTP/HTTPS no Windows. | [`skills/windows-navegador-padrao`](skills/windows-navegador-padrao) |
+| `arxiv` | Search arXiv papers by keyword, author, category, or ID. | [`skills/arxiv`](skills/arxiv) |
+| `ascii-video` | ASCII video: convert video/audio to colored ASCII MP4/GIF. | [`skills/ascii-video`](skills/ascii-video) |
+| `baoyu-infographic` | Infographics: 21 layouts x 21 styles (信息图, 可视化). | [`skills/baoyu-infographic`](skills/baoyu-infographic) |
+| `blocked-page-recovery` | Recupera página bloqueada (403/429, paywall, WAF, bot wall) e extrai o conteúdo. | [`skills/blocked-page-recovery`](skills/blocked-page-recovery) |
+| `browser-automacao-cdp` | Automatizar navegador real via CDP pelo terminal. | [`skills/browser-automacao-cdp`](skills/browser-automacao-cdp) |
+| `claude-code` | Delegate coding to Claude Code CLI (features, PRs). | [`skills/claude-code`](skills/claude-code) |
+| `claude-design` | Design one-off HTML artifacts (landing, deck, prototype). | [`skills/claude-design`](skills/claude-design) |
+| `codebase-inspection` | Inspect codebases w/ pygount: LOC, languages, ratios. | [`skills/codebase-inspection`](skills/codebase-inspection) |
+| `codex` | Delegate coding to OpenAI Codex CLI (features, PRs). | [`skills/codex`](skills/codex) |
+| `competitor-news-monitor` | Watch named companies for material news; cited digests. | [`skills/competitor-news-monitor`](skills/competitor-news-monitor) |
+| `computer-use` | Drive the desktop background-first; escalate on signal. | [`skills/computer-use`](skills/computer-use) |
+| `consulta-processual-judicial` | Consultar processo judicial por número ou CPF. | [`skills/consulta-processual-judicial`](skills/consulta-processual-judicial) |
+| `document-to-action-items` | Extract cited obligations, deadlines, tasks from documents. | [`skills/document-to-action-items`](skills/document-to-action-items) |
+| `dogfood` | Exploratory QA of web apps: find bugs, evidence, reports. | [`skills/dogfood`](skills/dogfood) |
+| `gestao-assinaturas-streaming` | Cancelar, reassinar e comparar planos de streaming. | [`skills/gestao-assinaturas-streaming`](skills/gestao-assinaturas-streaming) |
+| `google-drive-reorganizacao` | Reorganizar pastas do Google Drive em lotes. | [`skills/google-drive-reorganizacao`](skills/google-drive-reorganizacao) |
+| `grounded-citations` | Ground answers and documents in cited, verifiable sources. | [`skills/grounded-citations`](skills/grounded-citations) |
+| `hermes-custo-latencia` | Diagnóstico de lentidão/custo: medir e cortar tokens por chamada. | [`skills/hermes-custo-latencia`](skills/hermes-custo-latencia) |
+| `humanizer` | Humanize text: strip AI-isms and add real voice. | [`skills/humanizer`](skills/humanizer) |
+| `live-status-board` | Quadro de status local ao vivo para trabalho em andamento. | [`skills/live-status-board`](skills/live-status-board) |
+| `local-llm-hardware-fit` | Escolher e rodar LLM local conforme GPU/RAM da maquina. | [`skills/local-llm-hardware-fit`](skills/local-llm-hardware-fit) |
+| `manim-video` | Manim CE animations: 3Blue1Brown math/algo videos. | [`skills/manim-video`](skills/manim-video) |
+| `meeting-action-items` | Turn meeting notes into cited decisions, owners, tickets. | [`skills/meeting-action-items`](skills/meeting-action-items) |
+| `obsidian` | Read, search, create, and edit notes in the Obsidian vault. | [`skills/obsidian`](skills/obsidian) |
+| `onenote-to-drive-export` | Extract OneNote pages' attachments/images to Drive. | [`skills/onenote-to-drive-export`](skills/onenote-to-drive-export) |
+| `popular-web-designs` | 54 real design systems (Stripe, Linear, Vercel) as HTML/CSS. | [`skills/popular-web-designs`](skills/popular-web-designs) |
+| `product-price-monitor` | Watch product, flight, or listing prices; alert on target. | [`skills/product-price-monitor`](skills/product-price-monitor) |
+| `requesting-code-review` | Pre-commit review: security scan, quality gates, auto-fix. | [`skills/requesting-code-review`](skills/requesting-code-review) |
+| `sdlc-review` | Review Kanban handoffs and route verified outcomes. | [`skills/sdlc-review`](skills/sdlc-review) |
+| `simplify-code` | Parallel 4-agent cleanup of recent code changes. | [`skills/simplify-code`](skills/simplify-code) |
+| `songwriting-and-ai-music` | Songwriting craft and Suno AI music prompts. | [`skills/songwriting-and-ai-music`](skills/songwriting-and-ai-music) |
+| `spike` | Throwaway experiments to validate an idea before build. | [`skills/spike`](skills/spike) |
+| `systematic-debugging` | 4-phase root cause debugging: understand bugs before fixing. | [`skills/systematic-debugging`](skills/systematic-debugging) |
+| `test-driven-development` | TDD: enforce RED-GREEN-REFACTOR, tests before code. | [`skills/test-driven-development`](skills/test-driven-development) |
+| `text-to-image-free` | Geração de imagem a partir de texto, grátis e sem API key (Pollinations.ai). | [`skills/text-to-image-free`](skills/text-to-image-free) |
+| `weekly-review-planning` | Weekly reset: commitments, stalled work, next-week plan. | [`skills/weekly-review-planning`](skills/weekly-review-planning) |
 
 ## Instruções para Agentes (Como importar)
 
